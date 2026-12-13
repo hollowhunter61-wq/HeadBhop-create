@@ -536,3 +536,63 @@ button, select, option, label, input[type="checkbox"], input[type="range"], .pie
 #drawCanvas {
   cursor: crosshair !important;
 }
+/* Botón activo (Cabeza / Cuerpo) en Navidad: visible, con brillo dorado y nieve arriba */
+body.theme-xmas .part-btn.active {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+  color: #fef08a !important;
+  border: 2px solid #fde047 !important;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.7) !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+body.theme-xmas .part-btn.active::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -2px;
+  right: -2px;
+  height: 9px;
+  background: #ffffff;
+  border-radius: 10px 10px 6px 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Guirnaldas de lucecitas de Navidad en los bloques gigantes */
+body.theme-xmas .card-box {
+  position: relative !important;
+}
+
+.xmas-lights {
+  display: none;
+  position: absolute;
+  top: -8px;
+  left: 14px;
+  right: 14px;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 20;
+}
+
+body.theme-xmas .xmas-lights {
+  display: flex;
+}
+
+.xmas-bulb {
+  width: 11px;
+  height: 15px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border-top: 3px solid #1e293b;
+  animation: xmasTwinkle 1.6s infinite alternate ease-in-out;
+}
+
+.xmas-bulb:nth-child(4n+1) { background: #ff3b3b; color: #ff3b3b; animation-delay: 0s; }
+.xmas-bulb:nth-child(4n+2) { background: #facc15; color: #facc15; animation-delay: 0.4s; }
+.xmas-bulb:nth-child(4n+3) { background: #22c55e; color: #22c55e; animation-delay: 0.8s; }
+.xmas-bulb:nth-child(4n+4) { background: #38bdf8; color: #38bdf8; animation-delay: 1.2s; }
+
+@keyframes xmasTwinkle {
+  0% { opacity: 0.45; transform: scale(0.9); box-shadow: 0 0 4px currentColor; }
+  100% { opacity: 1; transform: scale(1.12); box-shadow: 0 0 12px currentColor, 0 0 20px currentColor; }
+}
