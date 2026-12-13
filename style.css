@@ -383,3 +383,40 @@ canvas, .stage {
   .card-box { width: 100% !important; min-width: 0 !important; min-height: auto !important; }
   canvas, .stage { height: 340px !important; }
 }
+/* Adaptación total para Celular y Tablet */
+@media (max-width: 1024px) {
+  .workspace {
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    padding: 8px !important;
+    gap: 14px !important;
+  }
+
+  .card-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: auto !important;
+    padding: 12px !important;
+  }
+
+  canvas, .stage {
+    width: 100% !important;
+    height: 310px !important;
+    touch-action: none !important;
+  }
+
+  .part-locks {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+
+  .bar {
+    gap: 5px !important;
+  }
+
+  .bar button, .bar .upload-btn, .bar .music-btn, .bar select {
+    padding: 6px 8px !important;
+    font-size: 0.74rem !important;
+  }
+}
