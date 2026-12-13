@@ -792,3 +792,25 @@ setRigMode('simple');
   });
 })();
 
+// Limpiar por completo los cursores personalizados, efectos y opciones del menú
+(function() {
+  localStorage.removeItem('hb_saved_cursor');
+  localStorage.removeItem('hb_cursor_fx');
+
+  document.getElementById('cursorSelect')?.closest('.setting-item')?.remove();
+  document.getElementById('chkCursorFx')?.closest('.setting-item')?.remove();
+  document.getElementById('hdCustomPointer')?.remove();
+
+  document.querySelectorAll('div').forEach(d => {
+    if (d.style && (d.style.zIndex === '999999' || d.style.zIndex === '2147483647')) d.remove();
+  });
+
+  const resetCursorStyle = document.createElement('style');
+  resetCursorStyle.textContent = `
+    html, body, * { cursor: auto !important; }
+    button, select, label, input, .piece, .check-bg, .tol-box { cursor: pointer !important; }
+    #drawCanvas { cursor: crosshair !important; }
+    .cursor-trail { display: none !important; }
+  `;
+  document.head.appendChild(resetCursorStyle);
+})();
