@@ -571,3 +571,143 @@ setRigMode('simple');
     sel.addEventListener('change', (e) => updateCustomPointer(e.target.value));
   }
 })();
+// Sistema Avanzado de Cursores HD + Formas Contextuales + Efectos Intensos
+(function() {
+  // Limpiar cursor flotante anterior si existía
+  document.querySelectorAll('div').forEach(d => {
+    if (d.style && d.style.zIndex === '999999') d.remove();
+  });
+
+  const modalCard = document.querySelector('.modal-card');
+  const creditsBox = document.querySelector('.credits-box');
+
+  // Agregar interruptor independiente de "Efectos de Cursor" en Ajustes
+  const fxRow = document.createElement('div');
+  fxRow.className = 'setting-item';
+  fxRow.innerHTML = `
+    <label>✨ Efectos de Cursor:</label>
+    <input type="checkbox" id="chkCursorFx" checked style="width:18px; height:18px; cursor:pointer;">
+  `;
+  modalCard.insertBefore(fxRow, creditsBox);
+
+  const chkFx = document.getElementById('chkCursorFx');
+  let cursorFxEnabled = localStorage.getItem('hb_cursor_fx') !== 'false';
+  chkFx.checked = cursorFxEnabled;
+  chkFx.onchange = (e) => {
+    cursorFxEnabled = e.target.checked;
+    localStorage.setItem('hb_cursor_fx', cursorFxEnabled);
+  };
+
+  // Contenedor del puntero HD
+  const pointer = document.createElement('div');
+  pointer.id = 'hdCustomPointer';
+  pointer.style.cssText = 'position:fixed; top:0; left:0; width:36px; height:36px; pointer-events:none; z-index:999999; display:none; transition: transform 0.08s ease-out;';
+  document.body.appendChild(pointer);
+
+  const hideStyle = document.createElement('style');
+  document.head.appendChild(hideStyle);
+
+  // Ilustraciones SVG detalladas para Normal, Manito (hover) y Mira (recorte)
+  const svgBank = {
+    santa: {
+      arrow: `<svg viewBox="0 0 40 40" width="36" height="36"><defs><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff4d4d"/><stop offset="100%" stop-color="#990000"/></linearGradient><filter id="sh"><feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.5"/></filter></defs><g filter="url(#sh)"><polygon points="5,5 14,32 19,22 30,19" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/><path d="M4,13 Q17,-1 31,13 L23,17 Z" fill="url(#gR)" stroke="#7f1d1d" stroke-width="1.2"/><circle cx="32" cy="13" r="4.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/><rect x="3" y="10" width="21" height="5.5" rx="2.7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/></g></svg>`,
+      hand: `<svg viewBox="0 0 40 40" width="36" height="36"><defs><filter id="sh2"><feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.5"/></filter></defs><g filter="url(#sh2)"><path d="M16,6 C18,6 19,7.5 19,9.5 L19,17 L21,16 C23,15.5 24,17 24,18.5 L24,19 L26,18.5 C27.5,18 29,19.5 29,21 L29,26 C29,31 25,35 19,35 C13,35 10,31 10,25 L10,20 C10,18.5 11.5,17.5 13,18 L13,9.5 C13,7.5 14,6 16,6 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.8"/><rect x="9" y="29" width="21" height="6" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/></g></svg>`,
+      cross: `<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="11" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="4 3"/><circle cx="20" cy="20" r="3" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/><line x1="20" y1="3" x2="20" y2="11" stroke="#ffffff" stroke-width="2"/><line x1="20" y1="29" x2="20" y2="37" stroke="#ffffff" stroke-width="2"/><line x1="3" y1="20" x2="11" y2="20" stroke="#ffffff" stroke-width="2"/><line x1="29" y1="20" x2="37" y2="20" stroke="#ffffff" stroke-width="2"/></svg>`
+    },
+    magic: {
+      arrow: `<svg viewBox="0 0 40 40" width="36" height="36"><defs><linearGradient id="wG" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#451a03"/><stop offset="75%" stop-color="#b45309"/><stop offset="76%" stop-color="#fde047"/><stop offset="100%" stop-color="#fef08a"/></linearGradient><filter id="gl"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#00f0ff"/></filter></defs><line x1="6" y1="34" x2="27" y2="13" stroke="url(#wG)" stroke-width="5" stroke-linecap="round"/><polygon points="29,3 31.5,9.5 38,10.5 33,15 34.5,21.5 29,18 23.5,21.5 25,15 20,10.5 26.5,9.5" fill="#00f0ff" filter="url(#gl)"/><circle cx="29" cy="12" r="2.5" fill="#ffffff"/></svg>`,
+      hand: `<svg viewBox="0 0 40 40" width="36" height="36"><path d="M16,6 C18,6 19,7.5 19,9.5 L19,17 L21,16 C23,15.5 24,17 24,18.5 L24,19 L26,18.5 C27.5,18 29,19.5 29,21 L29,26 C29,31 25,35 19,35 C13,35 10,31 10,25 L10,20 C10,18.5 11.5,17.5 13,18 L13,9.5 C13,7.5 14,6 16,6 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/><polygon points="16,1 17.2,4 20.5,4.2 18,6.2 18.8,9.5 16,7.6 13.2,9.5 14,6.2 11.5,4.2 14.8,4" fill="#00f0ff"/></svg>`,
+      cross: `<svg viewBox="0 0 40 40" width="34" height="34"><polygon points="20,4 23,17 36,20 23,23 20,36 17,23 4,20 17,17" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="20" cy="20" r="2.5" fill="#00f0ff"/></svg>`
+    },
+    cat: {
+      arrow: `<svg viewBox="0 0 40 40" width="36" height="36"><defs><linearGradient id="cG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></linearGradient><filter id="cGl"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#00f0ff"/></filter></defs><g filter="url(#cGl)"><polygon points="7,18 4,4 16,11" fill="url(#cG)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><polygon points="33,18 36,4 24,11" fill="url(#cG)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><polygon points="8,15 6,7 14,11" fill="#ff007f"/><polygon points="32,15 34,7 26,11" fill="#ff007f"/><ellipse cx="20" cy="23" rx="14" ry="12" fill="url(#cG)" stroke="#00f0ff" stroke-width="2"/><ellipse cx="14.5" cy="21" rx="2.5" ry="3.2" fill="#00f0ff"/><ellipse cx="25.5" cy="21" rx="2.5" ry="3.2" fill="#00f0ff"/><circle cx="15" cy="20" r="1" fill="#ffffff"/><circle cx="26" cy="20" r="1" fill="#ffffff"/><polygon points="18,25.5 22,25.5 20,28" fill="#ff007f"/><path d="M15,30 Q20,33.5 25,30" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></svg>`,
+      hand: `<svg viewBox="0 0 40 40" width="36" height="36"><ellipse cx="20" cy="24" rx="10" ry="8.5" fill="#1e293b" stroke="#00f0ff" stroke-width="2"/><ellipse cx="20" cy="25" rx="5.5" ry="4.5" fill="#ff007f"/><circle cx="11" cy="14" r="3.5" fill="#1e293b" stroke="#00f0ff" stroke-width="1.8"/><circle cx="17" cy="10" r="3.5" fill="#1e293b" stroke="#00f0ff" stroke-width="1.8"/><circle cx="23" cy="10" r="3.5" fill="#1e293b" stroke="#00f0ff" stroke-width="1.8"/><circle cx="29" cy="14" r="3.5" fill="#1e293b" stroke="#00f0ff" stroke-width="1.8"/></svg>`,
+      cross: `<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="10" fill="none" stroke="#00f0ff" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#ff007f"/><line x1="20" y1="4" x2="20" y2="12" stroke="#00f0ff" stroke-width="2"/><line x1="20" y1="28" x2="20" y2="36" stroke="#00f0ff" stroke-width="2"/><line x1="4" y1="20" x2="12" y2="20" stroke="#00f0ff" stroke-width="2"/><line x1="28" y1="20" x2="36" y2="20" stroke="#00f0ff" stroke-width="2"/></svg>`
+    }
+  };
+  const sel = document.getElementById('cursorSelect');
+  let curMode = sel ? sel.value : 'default';
+  let curShape = 'arrow';
+
+  function refreshPointer() {
+    if (!curMode || curMode === 'default' || !svgBank[curMode]) {
+      pointer.style.display = 'none';
+      hideStyle.textContent = '';
+      return;
+    }
+    pointer.style.display = 'block';
+    hideStyle.textContent = '* { cursor: none !important; }';
+    pointer.innerHTML = svgBank[curMode][curShape];
+
+    if (curShape === 'cross') pointer.style.transform = 'translate(-17px, -17px)';
+    else if (curMode === 'magic' && curShape === 'arrow') pointer.style.transform = 'translate(-28px, -8px)';
+    else if (curMode === 'cat' && curShape === 'arrow') pointer.style.transform = 'translate(-6px, -6px)';
+    else pointer.style.transform = 'translate(-5px, -4px)';
+  }
+
+  if (sel) {
+    sel.onchange = (e) => {
+      curMode = e.target.value;
+      localStorage.setItem('hb_saved_cursor', curMode);
+      refreshPointer();
+    };
+  }
+  refreshPointer();
+
+  // Detectar si está sobre el lienzo de recorte (mira) o sobre un botón/menú (manito)
+  window.addEventListener('mousemove', (e) => {
+    if (curMode === 'default') return;
+    pointer.style.left = e.clientX + 'px';
+    pointer.style.top = e.clientY + 'px';
+
+    const t = e.target;
+    let nextShape = 'arrow';
+    if (t && t.id === 'drawCanvas') {
+      nextShape = 'cross';
+    } else if (t && (t.tagName === 'BUTTON' || t.tagName === 'SELECT' || t.tagName === 'LABEL' || t.tagName === 'INPUT' || t.closest('button') || t.closest('label') || t.closest('.piece'))) {
+      nextShape = 'hand';
+    }
+    if (nextShape !== curShape) {
+      curShape = nextShape;
+      refreshPointer();
+    }
+
+    // Efectos de partículas mucho más fuertes y vistosos
+    if (!cursorFxEnabled) return;
+    for (let i = 0; i < 2; i++) {
+      const p = document.createElement('div');
+      p.style.cssText = 'position:fixed; pointer-events:none; z-index:999998; font-weight:bold; transition: transform 0.75s cubic-bezier(0.16,1,0.3,1), opacity 0.75s ease-out;';
+      const spreadX = (Math.random() - 0.5) * 70;
+      const spreadY = 25 + Math.random() * 55;
+      const rot = (Math.random() - 0.5) * 360;
+      const scale = 0.8 + Math.random() * 0.9;
+
+      if (curMode === 'santa') {
+        p.textContent = Math.random() > 0.35 ? '❄' : '❅';
+        p.style.color = '#ffffff';
+        p.style.fontSize = (14 + Math.random() * 10) + 'px';
+        p.style.textShadow = '0 0 8px #38bdf8, 0 0 14px #ffffff';
+      } else if (curMode === 'magic') {
+        p.textContent = Math.random() > 0.4 ? '✨' : '★';
+        p.style.color = Math.random() > 0.5 ? '#fde047' : '#00f0ff';
+        p.style.fontSize = (13 + Math.random() * 9) + 'px';
+        p.style.textShadow = '0 0 10px #facc15';
+      } else if (curMode === 'cat') {
+        p.textContent = Math.random() > 0.3 ? '🐾' : '✦';
+        p.style.color = Math.random() > 0.5 ? '#00f0ff' : '#ff007f';
+        p.style.fontSize = (13 + Math.random() * 8) + 'px';
+        p.style.textShadow = '0 0 8px #00f0ff';
+      }
+
+      p.style.left = (e.clientX + (Math.random() * 16 - 8)) + 'px';
+      p.style.top = (e.clientY + (Math.random() * 16 - 8)) + 'px';
+      document.body.appendChild(p);
+
+      requestAnimationFrame(() => {
+        p.style.transform = `translate(${spreadX}px, ${spreadY}px) rotate(${rot}deg) scale(${scale})`;
+        p.style.opacity = '0';
+      });
+      setTimeout(() => p.remove(), 780);
+    }
+  });
+})();
