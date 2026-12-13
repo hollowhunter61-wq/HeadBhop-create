@@ -828,3 +828,11 @@ setRigMode('simple');
     box.appendChild(strip);
   });
 })();
+// Apagar cualquier animación RGB o cambio de color residual en Navidad
+(function() {
+  document.querySelectorAll('style').forEach(s => {
+    if (s.textContent.includes('xmasCableGlow') || s.textContent.includes('xmasLightsCycle') || s.textContent.includes('onlyBulbs')) {
+      s.remove();
+    }
+  });
+})();
