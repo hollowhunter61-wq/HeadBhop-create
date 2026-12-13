@@ -447,3 +447,7 @@ canvas, .stage {
   min-height: 460px !important;
   max-height: 580px !important;
 }
+/* Ocultar modo 5 Partes */
+#modeFull {
+  display: none !important;
+}
