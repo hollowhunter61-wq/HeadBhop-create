@@ -531,3 +531,43 @@ setRigMode('simple');
   setRealCursor(sel.value);
   sel.addEventListener('change', (e) => setRealCursor(e.target.value));
 })();
+// Cursor flotante personalizado (100% infalible sobre cualquier botón o lienzo)
+(function() {
+  const customPointer = document.createElement('div');
+  customPointer.style.cssText = 'position:fixed; top:0; left:0; pointer-events:none; z-index:999999; font-size:24px; transform:translate(-4px, -4px); display:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));';
+  document.body.appendChild(customPointer);
+
+  const styleTag = document.createElement('style');
+  document.head.appendChild(styleTag);
+
+  const pointerIcons = {
+    default: '',
+    santa: '🎅',
+    magic: '🪄',
+    cat: '🐱'
+  };
+
+  function updateCustomPointer(val) {
+    if (!val || val === 'default') {
+      customPointer.style.display = 'none';
+      styleTag.textContent = '';
+    } else {
+      customPointer.textContent = pointerIcons[val] || '🎅';
+      customPointer.style.display = 'block';
+      styleTag.textContent = '* { cursor: none !important; }';
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    if (customPointer.style.display === 'block') {
+      customPointer.style.left = e.clientX + 'px';
+      customPointer.style.top = e.clientY + 'px';
+    }
+  });
+
+  const sel = document.getElementById('cursorSelect');
+  if (sel) {
+    updateCustomPointer(sel.value);
+    sel.addEventListener('change', (e) => updateCustomPointer(e.target.value));
+  }
+})();
