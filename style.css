@@ -435,3 +435,8 @@ canvas, .stage {
   max-height: none !important;
   object-fit: unset !important;
 }
+/* Permitir que el lienzo de recorte crezca si la foto es alta */
+#drawCanvas {
+  height: auto !important;
+  min-height: 490px;
+}
