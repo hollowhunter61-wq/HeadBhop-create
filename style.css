@@ -797,3 +797,25 @@ body.theme-xmas .card-box {
 body.theme-xmas {
   background: radial-gradient(circle at 50% 15%, #1e3a8a 0%, #0f172a 70%, #020617 100%) !important;
 }
+/* Apagar por completo todas las luces, cables y animaciones RGB de los bloques en Navidad */
+body.theme-xmas,
+body.theme-xmas .card-box,
+body.theme-xmas .card-box::before,
+body.theme-xmas .card-box::after {
+  animation: none !important;
+  filter: none !important;
+}
+
+body.theme-xmas .card-box::before,
+body.theme-xmas .card-box::after,
+.xmas-lights {
+  content: none !important;
+  display: none !important;
+}
+
+body.theme-xmas .card-box {
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 8px, transparent 8px, transparent 16px), linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
+  border: 2px solid #fde047 !important;
+  border-image: none !important;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.35) !important;
+}
