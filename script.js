@@ -429,7 +429,9 @@ btnRec.onclick = () => {
   renderFrame(); setTimeout(() => { active = false; recorder.stop(); }, 3200);
 };
 
-const faviconLink = document.createElement('link'); faviconLink.rel = 'icon';
+const faviconLink = document.createElement('link');
+faviconLink.rel = 'icon';
+faviconLink.type = 'image/svg+xml';
 faviconLink.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://w3.org" viewBox="0 0 100 100"><circle cx="50" cy="55" r="38" fill="#1e2436" stroke="#00f0ff" stroke-width="5"/><polygon points="18,38 14,10 42,24" fill="#1e2436" stroke="#00f0ff" stroke-width="4"/><polygon points="82,38 86,10 58,24" fill="#1e2436" stroke="#00f0ff" stroke-width="4"/><circle cx="36" cy="52" r="6" fill="#00f0ff"/><circle cx="64" cy="52" r="6" fill="#00f0ff"/><polygon points="45,62 55,62 50,68" fill="#ff007f"/><path d="M40,73 Q50,82 60,73" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>');
 document.head.appendChild(faviconLink);
 
