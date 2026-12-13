@@ -596,3 +596,60 @@ body.theme-xmas .xmas-lights {
   0% { opacity: 0.45; transform: scale(0.9); box-shadow: 0 0 4px currentColor; }
   100% { opacity: 1; transform: scale(1.12); box-shadow: 0 0 12px currentColor, 0 0 20px currentColor; }
 }
+/* 1. Botón activo (Cabeza / Cuerpo) en Navidad con nieve arriba y texto dorado */
+body.theme-xmas .part-btn.active,
+body.theme-xmas .mode-toggle button.active {
+  background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
+  color: #fde047 !important;
+  border: 2px solid #facc15 !important;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.75) !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+body.theme-xmas .part-btn.active::after,
+body.theme-xmas .mode-toggle button.active::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 2px;
+  right: 2px;
+  height: 8px;
+  background: #ffffff;
+  border-radius: 10px 10px 5px 5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* 2. Guirnalda de lucecitas de colores que cambian de color en los bloques gigantes (100% CSS) */
+body.theme-xmas .card-box {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+body.theme-xmas .card-box::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 16px;
+  right: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 30;
+  background-image:
+    radial-gradient(circle, #ff3b3b 45%, transparent 50%),
+    radial-gradient(circle, #facc15 45%, transparent 50%),
+    radial-gradient(circle, #22c55e 45%, transparent 50%),
+    radial-gradient(circle, #38bdf8 45%, transparent 50%);
+  background-size: 96px 16px;
+  background-position: 0 0, 24px 0, 48px 0, 72px 0;
+  background-repeat: repeat-x;
+  animation: xmasLightsCycle 1.8s infinite alternate ease-in-out;
+}
+
+@keyframes xmasLightsCycle {
+  0% { filter: drop-shadow(0 0 4px #ff3b3b) brightness(0.95); }
+  50% { filter: drop-shadow(0 0 10px #facc15) brightness(1.3) hue-rotate(45deg); }
+  100% { filter: drop-shadow(0 0 10px #38bdf8) brightness(1.3) hue-rotate(-45deg); }
+}
+
