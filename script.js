@@ -748,3 +748,29 @@ document.querySelectorAll('.piece').forEach(el => {
     }
   });
 });
+// Adaptar dinámicamente la altura del lienzo según la altura de la imagen subida
+const origPrepare = prepareImage;
+prepareImage = function() {
+  if (!sourceImg) return;
+  const ratio = sourceImg.height / sourceImg.width;
+  const baseW = 395;
+  const dynamicH = ratio > 1 ? Math.min(720, Math.round(baseW * ratio)) : 290;
+
+  canvas.width = baseW;
+  canvas.height = dynamicH;
+  cleanLayer.width = baseW;
+  cleanLayer.height = dynamicH;
+
+  origPrepare();
+};
+
+// Restaurar la altura original al tocar "Limpiar todo"
+document.getElementById('btnReset').addEventListener('click', () => {
+  if (!sourceImg) return;
+  sourceImg = null;
+  canvas.width = 395;
+  canvas.height = 290;
+  cleanLayer.width = 395;
+  cleanLayer.height = 290;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
