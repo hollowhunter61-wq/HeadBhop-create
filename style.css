@@ -501,3 +501,26 @@ body.theme-xmas .btn-beat {
   background: #dc2626 !important;
   color: #ffffff !important;
 }
+/* Ocultar por completo cursores flotantes, estelas y opciones de cursor en Ajustes */
+#hdCustomPointer,
+div[style*="z-index: 999999"],
+div[style*="z-index: 2147483647"],
+.cursor-trail,
+.modal-card .setting-item:has(#cursorSelect),
+.modal-card .setting-item:has(#chkCursorFx) {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html, body, * {
+  cursor: auto !important;
+}
+
+button, select, label, input, .piece, .check-bg, .tol-box {
+  cursor: pointer !important;
+}
+
+#drawCanvas {
+  cursor: crosshair !important;
+}
