@@ -360,3 +360,125 @@ btnRec.onclick = () => {
 };
 
 renderButtons();
+// Selector y sintetizador de Música de Elevador / Lobby
+const lobbyWrap = document.createElement('div');
+lobbyWrap.style.cssText = 'display:flex; align-items:center; gap:4px;';
+
+const lobbySelect = document.createElement('select');
+lobbySelect.title = 'Música de elevador de fondo';
+lobbySelect.innerHTML = `
+  <option value="off">🔇 Elevador: Off</option>
+  <option value="bossa">🎹 Lobby Bossa</option>
+  <option value="jazz">🎷 Ascensor Jazz</option>
+  <option value="chill">☁️ Sala Chill</option>
+`;
+
+lobbyWrap.appendChild(lobbySelect);
+const musicLabel = document.querySelector('.music-btn');
+musicLabel.parentNode.insertBefore(lobbyWrap, musicLabel);
+
+let lobbyTimer = null, lobbyStep = 0;
+
+function stopLobbyMusic() {
+  if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; }
+  lobbySelect.value = 'off';
+}
+
+function playLobbyNote(freq, dur, type = 'triangle', vol = 0.08) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(vol, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.05);
+}
+const lobbyTracks = {
+  bossa: {
+    tempo: 360,
+    melody: [329.6, 0, 392.0, 440.0, 392.0, 329.6, 293.7, 0, 261.6, 293.7, 329.6, 0, 293.7, 246.9, 261.6, 0],
+    bass:   [130.8, 0, 196.0, 0, 146.8, 0, 220.0, 0, 130.8, 0, 196.0, 0, 196.0, 0, 130.8, 0]
+  },
+  jazz: {
+    tempo: 420,
+    melody: [523.3, 493.9, 440.0, 392.0, 440.0, 0, 349.2, 392.0, 440.0, 392.0, 329.6, 293.7, 329.6, 0, 261.6, 0],
+    bass:   [174.6, 0, 174.6, 0, 164.8, 0, 164.8, 0, 146.8, 0, 196.0, 0, 130.8, 0, 196.0, 0]
+  },
+  chill: {
+    tempo: 480,
+    melody: [440.0, 0, 523.3, 0, 659.3, 587.3, 523.3, 0, 392.0, 0, 493.9, 0, 587.3, 523.3, 440.0, 0],
+    bass:   [110.0, 0, 164.8, 0, 110.0, 0, 164.8, 0, 98.0, 0, 146.8, 0, 130.8, 0, 164.8, 0]
+  }
+};
+
+lobbySelect.onchange = () => {
+  const mode = lobbySelect.value;
+  if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; }
+  if (mode === 'off') return;
+
+  bgPlayer.pause();
+  btnPlayPause.style.display = 'none';
+  if (playingKick) { clearInterval(beatInt); playingKick = false; }
+
+  lobbyStep = 0;
+  const track = lobbyTracks[mode];
+  const tick = () => {
+    const idx = lobbyStep % track.melody.length;
+    const mNote = track.melody[idx];
+    const bNote = track.bass[idx];
+    if (mNote > 0) playLobbyNote(mNote, 0.45, 'sine', 0.09);
+    if (bNote > 0) playLobbyNote(bNote, 0.4, 'triangle', 0.07);
+    lobbyStep++;
+  };
+  tick();
+  lobbyTimer = setInterval(tick, track.tempo);
+};
+
+// Apagar música de elevador automáticamente si subes tu música o activas Ritmo Base
+document.getElementById('musicInput').addEventListener('click', stopLobbyMusic);
+document.getElementById('beatBtn').addEventListener('click', stopLobbyMusic);
+// Botón de Pausar / Reanudar exclusivo para la música de elevador
+const btnLobbyPause = document.createElement('button');
+btnLobbyPause.className = 'btn-mini';
+btnLobbyPause.textContent = '⏸';
+btnLobbyPause.title = 'Pausar / Reanudar música de elevador';
+btnLobbyPause.style.display = 'none';
+lobbyWrap.appendChild(btnLobbyPause);
+
+let isLobbyPaused = false;
+const origLobbyChange = lobbySelect.onchange;
+
+lobbySelect.onchange = () => {
+  isLobbyPaused = false;
+  btnLobbyPause.textContent = '⏸';
+  btnLobbyPause.style.display = lobbySelect.value === 'off' ? 'none' : 'inline-block';
+  origLobbyChange();
+};
+
+btnLobbyPause.onclick = () => {
+  if (lobbySelect.value === 'off') return;
+  if (!isLobbyPaused) {
+    isLobbyPaused = true;
+    clearInterval(lobbyTimer);
+    lobbyTimer = null;
+    btnLobbyPause.textContent = '▶';
+  } else {
+    isLobbyPaused = false;
+    btnLobbyPause.textContent = '⏸';
+    origLobbyChange();
+  }
+};
+
+const origStopLobby = stopLobbyMusic;
+stopLobbyMusic = function() {
+  origStopLobby();
+  isLobbyPaused = false;
+  btnLobbyPause.style.display = 'none';
+};
