@@ -844,3 +844,24 @@ setRigMode('simple');
 // Eliminar por completo el botón "5 Partes" y activar "Cabeza y Cuerpo"
 document.getElementById('modeFull')?.remove();
 setRigMode('simple');
+// Guardar y restaurar automáticamente el Tema Visual y el Idioma al entrar
+const savedTheme = localStorage.getItem('hb_saved_theme');
+if (savedTheme && (savedTheme !== 'theme-xmas' || hbDownloads >= 3)) {
+  document.body.className = savedTheme;
+  themeSel.value = savedTheme;
+}
+
+themeSel.addEventListener('change', (e) => {
+  localStorage.setItem('hb_saved_theme', e.target.value);
+});
+
+const savedLang = localStorage.getItem('hb_saved_lang');
+const langSel = document.getElementById('langSelect');
+if (savedLang && i18n[savedLang]) {
+  langSel.value = savedLang;
+  langSel.dispatchEvent(new Event('change'));
+}
+
+langSel.addEventListener('change', (e) => {
+  localStorage.setItem('hb_saved_lang', e.target.value);
+});
