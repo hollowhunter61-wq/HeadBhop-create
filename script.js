@@ -841,3 +841,6 @@ prepareImage = function() {
 };
 // Arrancar directamente en "Cabeza y Cuerpo" en lugar de 5 Partes
 setRigMode('simple');
+// Eliminar por completo el botón "5 Partes" y activar "Cabeza y Cuerpo"
+document.getElementById('modeFull')?.remove();
+setRigMode('simple');
