@@ -711,3 +711,40 @@ startLobbyLoop = function() {
   link.type = 'image/png';
   link.href = pngUrl;
 })();
+// Soporte táctil completo (Touch) para arrastrar piezas con el dedo en celular y tablet
+document.querySelectorAll('.piece').forEach(el => {
+  let tDrag = false, tox = 0, toy = 0;
+
+  el.addEventListener('touchstart', (e) => {
+    const t = e.touches.item(0);
+    if (!t) return;
+    tDrag = true;
+    tox = t.clientX - el.offsetLeft;
+    toy = t.clientY - el.offsetTop;
+    e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!tDrag) return;
+    const t = e.touches.item(0);
+    if (!t) return;
+    el.style.left = (t.clientX - tox) + 'px';
+    el.style.top = (t.clientY - toy) + 'px';
+    trashBin.classList.toggle('hover', isOverTrash(t.clientX, t.clientY));
+    e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchend', (e) => {
+    if (!tDrag) return;
+    tDrag = false;
+    const t = e.changedTouches.item(0);
+    trashBin.classList.remove('hover');
+    if (t && isOverTrash(t.clientX, t.clientY)) {
+      const id = el.getAttribute('data-part');
+      document.getElementById('p-' + id).removeAttribute('src');
+      document.getElementById('btn-' + id)?.classList.remove('done');
+      el.style.top = defPos[id].top;
+      el.style.left = defPos[id].left;
+    }
+  });
+});
