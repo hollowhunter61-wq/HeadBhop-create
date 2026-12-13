@@ -344,3 +344,42 @@ canvas, .stage {
   font-size: 0.82rem !important;
   white-space: nowrap;
 }
+/* Cajas adaptables sin cortes + Lienzo y Escenario GIGANTES */
+.workspace {
+  max-width: 1450px !important;
+  width: 98% !important;
+  gap: 24px !important;
+  align-items: stretch !important;
+}
+
+.card-box {
+  width: 48% !important;
+  min-width: 540px !important;
+  height: auto !important;
+  min-height: 760px !important;
+  padding: 20px !important;
+  justify-content: space-between !important;
+  overflow: visible !important;
+}
+
+canvas, .stage {
+  width: 100% !important;
+  height: 490px !important;
+}
+
+.part-locks {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+
+.lock-btn {
+  padding: 6px 9px !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+  .workspace { flex-wrap: wrap !important; }
+  .card-box { width: 100% !important; min-width: 0 !important; min-height: auto !important; }
+  canvas, .stage { height: 340px !important; }
+}
