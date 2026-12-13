@@ -272,7 +272,7 @@ document.getElementById('fileInput').onchange = (e) => {
 };
 
 chkWhite.onchange = prepareImage; bgTol.oninput = prepareImage;
-document.getElementById('modeFull').onclick = () => setRigMode('full');
+
 document.getElementById('modeSimple').onclick = () => setRigMode('simple');
 document.getElementById('modeHeadSubtle').onclick = () => setRigMode('headSubtle');
 btnWhole.onclick = () => setRigMode('whole');
