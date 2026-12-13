@@ -451,3 +451,48 @@ canvas, .stage {
 #modeFull {
   display: none !important;
 }
+/* Hacer que Cambiar Foto, Poner Música y Descargar cambien de color con cada tema */
+.upload-btn {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+}
+.music-btn {
+  background: var(--accent2) !important;
+  color: #ffffff !important;
+}
+.bar .btn-cut {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+}
+
+/* Mejorar el tema de Navidad: Dorado festivo + Blanco nieve + Rojo terciopelo */
+body.theme-xmas {
+  --bg: radial-gradient(circle at 50% 15%, #1e3a8a 0%, #0f172a 70%, #020617 100%) !important;
+  --panel: rgba(153, 27, 27, 0.94) !important;
+  --panel-pattern: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 8px, transparent 8px, transparent 16px), linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
+  --border: #fde047 !important;
+  --text: #fffbeb !important;
+  --subtext: #fef08a !important;
+  --accent: #facc15 !important;
+  --accent-text: #450a0a !important;
+  --accent2: #ffffff !important;
+  --btn-bg: #7f1d1d !important;
+  --btn-text: #fef9c3 !important;
+  --input-bg: #450a0a !important;
+}
+body.theme-xmas .music-btn {
+  color: #991b1b !important;
+}
+
+/* Estelas que caen del cursor al mover el mouse */
+.cursor-trail {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 15px;
+  animation: trailDrop 0.8s ease-out forwards;
+}
+@keyframes trailDrop {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, 28px) scale(0.3) rotate(160deg); opacity: 0; }
+}
