@@ -482,3 +482,73 @@ stopLobbyMusic = function() {
   isLobbyPaused = false;
   btnLobbyPause.style.display = 'none';
 };
+// Sistema de Evento Limitado: Navidad (Desbloqueo a las 3 descargas)
+let hbDownloads = parseInt(localStorage.getItem('hb_xmas_count') || '0', 10);
+
+const snowContainer = document.createElement('div');
+snowContainer.className = 'snow-layer';
+document.body.appendChild(snowContainer);
+
+for (let i = 0; i < 35; i++) {
+  const sf = document.createElement('div');
+  sf.className = 'snowflake';
+  sf.textContent = i % 2 === 0 ? '❄' : '❅';
+  sf.style.left = (Math.random() * 100) + 'vw';
+  sf.style.fontSize = (10 + Math.random() * 12) + 'px';
+  sf.style.animationDuration = (3.5 + Math.random() * 5) + 's';
+  sf.style.animationDelay = (-Math.random() * 5) + 's';
+  snowContainer.appendChild(sf);
+}
+
+// Copos de nieve al hacer clic en pantalla en modo Navidad
+window.addEventListener('click', (e) => {
+  if (!document.body.classList.contains('theme-xmas')) return;
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'click-flake';
+    p.textContent = '❄';
+    p.style.left = e.clientX + 'px';
+    p.style.top = e.clientY + 'px';
+    const angle = (Math.PI * 2 * i) / 6;
+    p.style.setProperty('--tx', Math.cos(angle) * 45 + 'px');
+    p.style.setProperty('--ty', Math.sin(angle) * 45 + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 850);
+  }
+});
+
+// Agregar melodía navideña (Jingle Bells) al sintetizador
+lobbyTracks.xmas = {
+  tempo: 300,
+  melody: [329.6, 329.6, 329.6, 0, 329.6, 329.6, 329.6, 0, 329.6, 392.0, 261.6, 293.7, 329.6, 0, 0, 0],
+  bass:   [130.8, 0, 196.0, 0, 130.8, 0, 196.0, 0, 130.8, 0, 196.0, 0, 130.8, 196.0, 130.8, 0]
+};
+const themeSel = document.getElementById('themeSelect');
+const optXmasTheme = document.createElement('option');
+optXmasTheme.value = 'theme-xmas';
+themeSel.appendChild(optXmasTheme);
+
+const optXmasMusic = document.createElement('option');
+optXmasMusic.value = 'xmas';
+lobbySelect.appendChild(optXmasMusic);
+
+function updateXmasLockStatus() {
+  const unlocked = hbDownloads >= 3;
+  optXmasTheme.disabled = !unlocked;
+  optXmasTheme.textContent = unlocked ? '🎄 Navidad (¡Desbloqueado!)' : `🔒 Navidad (${hbDownloads}/3 Headbops)`;
+  optXmasMusic.disabled = !unlocked;
+  optXmasMusic.textContent = unlocked ? '🎅 Villancico Elevador' : `🔒 Villancico (${hbDownloads}/3 Headbops)`;
+}
+updateXmasLockStatus();
+
+// Contar descarga cada vez que se aprieta el botón de descargar Headbop
+btnRec.addEventListener('click', () => {
+  if (hbDownloads < 3) {
+    hbDownloads++;
+    localStorage.setItem('hb_xmas_count', hbDownloads);
+    updateXmasLockStatus();
+    if (hbDownloads === 3) {
+      statusDiv.innerHTML = '🎉 <b>¡Desbloqueaste la UI y Música de Navidad en ⚙️ y en Música!</b>';
+    }
+  }
+});
