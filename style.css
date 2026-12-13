@@ -264,3 +264,21 @@ body.theme-xmas .snow-layer { display: block; }
 
 .click-flake { position: fixed; pointer-events: none; color: #ffffff; font-size: 18px; text-shadow: 0 0 8px #38bdf8; z-index: 99; animation: clickSnowPop 0.85s ease-out forwards; }
 @keyframes clickSnowPop { 0%{transform:translate(-50%,-50%) scale(0.5); opacity:1} 100%{transform:translate(var(--tx), var(--ty)) scale(1.4) rotate(180deg); opacity:0} }
+/* Mantener el tamaño fijo de la UI sin importar el idioma */
+.card-box {
+  width: 560px !important;
+  height: 620px !important;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.mode-toggle, .part-selector, .part-locks {
+  min-height: 42px;
+  align-content: center;
+}
+
+.mode-toggle button, .part-btn, .lock-btn {
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap;
+}
