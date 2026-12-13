@@ -496,3 +496,8 @@ body.theme-xmas .music-btn {
   0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   100% { transform: translate(-50%, 28px) scale(0.3) rotate(160deg); opacity: 0; }
 }
+/* Devolver el color rojo festivo al botón Ritmo Base en el tema de Navidad */
+body.theme-xmas .btn-beat {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+}
