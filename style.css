@@ -420,3 +420,18 @@ canvas, .stage {
     font-size: 0.74rem !important;
   }
 }
+/* Mantener proporción real de las imágenes sin aplastarlas y adaptar la caja suavemente */
+.card-box {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 760px !important;
+  overflow: visible !important;
+}
+
+.piece img {
+  width: var(--pSize, 120px) !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: unset !important;
+}
