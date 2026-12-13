@@ -314,3 +314,33 @@ body.theme-xmas .snow-layer { display: block; }
   height: 585px !important;
   flex-shrink: 0;
 }
+/* Cajas, lienzo y escenario bien grandes e idénticos en Español, Inglés y Portugués */
+.workspace {
+  max-width: 1320px !important;
+  width: 96% !important;
+  gap: 24px !important;
+}
+
+.card-box {
+  width: 610px !important;
+  height: 675px !important;
+  padding: 20px !important;
+  flex-shrink: 0;
+  justify-content: space-between;
+}
+
+canvas, .stage {
+  width: 100% !important;
+  height: 410px !important;
+}
+
+.part-locks {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+
+.lock-btn {
+  padding: 6px 9px !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap;
+}
