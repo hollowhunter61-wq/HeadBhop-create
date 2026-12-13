@@ -711,3 +711,84 @@ setRigMode('simple');
     }
   });
 })();
+// Cursores SVG HD con Punta de Precisión (0,0) + Espada de Luz + Bloqueo total de cursor clásico
+(function() {
+  const oldPtr = document.getElementById('hdCustomPointer');
+  if (oldPtr) oldPtr.remove();
+
+  // Cambiar etiqueta de Gatito a Espada de Luz en el selector
+  const sel = document.getElementById('cursorSelect');
+  if (sel) {
+    const catOpt = sel.querySelector('option[value="cat"]');
+    if (catOpt) catOpt.textContent = '⚔️ Espada de Luz Neón';
+  }
+
+  // Bloqueo absoluto de cursor nativo en todos los elementos y estados
+  const lockStyle = document.createElement('style');
+  document.head.appendChild(lockStyle);
+
+  const ptr = document.createElement('div');
+  ptr.id = 'hdCustomPointer';
+  ptr.style.cssText = 'position:fixed; top:0; left:0; width:38px; height:38px; pointer-events:none; z-index:2147483647; display:none;';
+  document.body.appendChild(ptr);
+
+  // Todos los dibujos tienen su PUNTA EXACTA en la coordenada (2, 2) arriba a la izquierda
+  const sharpSVGs = {
+    santa: {
+      arrow: `<svg viewBox="0 0 40 40" width="38" height="38"><defs><linearGradient id="sBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient><linearGradient id="sHat" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff3b3b"/><stop offset="100%" stop-color="#880000"/></linearGradient><filter id="sSh"><feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-opacity="0.65"/></filter></defs><g filter="url(#sSh)"><polygon points="2,2 11,33 17,22 29,18" fill="url(#sBlade)" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/><path d="M9,14 Q23,2 34,16 L24,19 Z" fill="url(#sHat)" stroke="#450a0a" stroke-width="1.2"/><circle cx="35" cy="16" r="3.8" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><rect x="7" y="12" width="19" height="4.8" rx="2.4" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/></g></svg>`,
+      hand: `<svg viewBox="0 0 40 40" width="38" height="38"><g filter="url(#sSh)"><polygon points="2,2 8,16 12,11" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/><path d="M14,8 C16,8 17,9.5 17,11.5 L17,18 L19,17.5 C21,17 22,18.5 22,20 L24,19.5 C25.5,19 27,20.5 27,22 L27,27 C27,32 23,36 17,36 C11,36 8,32 8,26 L8,21 C8,19.5 9.5,18.5 11,19 L11,11.5 C11,9.5 12,8 14,8 Z" fill="#dc2626" stroke="#450a0a" stroke-width="1.6"/><rect x="7" y="30" width="21" height="5.5" rx="2.7" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/></g></svg>`,
+      cross: `<svg viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="11" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/><circle cx="20" cy="20" r="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/><line x1="20" y1="2" x2="20" y2="11" stroke="#ffffff" stroke-width="2"/><line x1="20" y1="29" x2="20" y2="38" stroke="#ffffff" stroke-width="2"/><line x1="2" y1="20" x2="11" y2="20" stroke="#ffffff" stroke-width="2"/><line x1="29" y1="20" x2="38" y2="20" stroke="#ffffff" stroke-width="2"/></svg>`
+    },
+    magic: {
+      arrow: `<svg viewBox="0 0 40 40" width="38" height="38"><defs><linearGradient id="mTip" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#facc15"/></linearGradient><filter id="mGl"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#00f0ff"/></filter></defs><g filter="url(#mGl)"><polygon points="2,2 14,6 6,14" fill="#ffffff" stroke="#00f0ff" stroke-width="1.2"/><line x1="7" y1="7" x2="34" y2="34" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/><line x1="7" y1="7" x2="16" y2="16" stroke="url(#mTip)" stroke-width="5" stroke-linecap="round"/><polygon points="11,2 12.5,5.5 16,6 13.2,8.5 14,12 11,10 8,12 8.8,8.5 6,6 9.5,5.5" fill="#fde047"/></g></svg>`,
+      hand: `<svg viewBox="0 0 40 40" width="38" height="38"><polygon points="2,2 8,15 12,11" fill="#00f0ff" stroke="#0f172a" stroke-width="1.2"/><path d="M14,8 C16,8 17,9.5 17,11.5 L17,18 L19,17.5 C21,17 22,18.5 22,20 L24,19.5 C25.5,19 27,20.5 27,22 L27,27 C27,32 23,36 17,36 C11,36 8,32 8,26 L8,21 C8,19.5 9.5,18.5 11,19 L11,11.5 C11,9.5 12,8 14,8 Z" fill="#fef08a" stroke="#854d0e" stroke-width="1.6"/></svg>`,
+      cross: `<svg viewBox="0 0 40 40" width="36" height="36"><polygon points="20,2 23,17 38,20 23,23 20,38 17,23 2,20 17,17" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="20" cy="20" r="2.2" fill="#00f0ff"/></svg>`
+    },
+    cat: {
+      arrow: `<svg viewBox="0 0 40 40" width="38" height="38"><defs><filter id="lGl"><feDropShadow dx="0" dy="0" stdDeviation="2.8" flood-color="#00f0ff"/></filter></defs><g filter="url(#lGl)"><line x1="3" y1="3" x2="25" y2="25" stroke="#00f0ff" stroke-width="7" stroke-linecap="round" opacity="0.65"/><line x1="2.5" y1="2.5" x2="25" y2="25" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/><line x1="21" y1="29" x2="29" y2="21" stroke="#334155" stroke-width="4" stroke-linecap="round"/><line x1="25" y1="25" x2="36" y2="36" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/><line x1="27" y1="27" x2="34" y2="34" stroke="#94a3b8" stroke-width="2" stroke-dasharray="2 2"/></g></svg>`,
+      hand: `<svg viewBox="0 0 40 40" width="38" height="38"><g filter="url(#lGl)"><polygon points="2,2 8,15 12,11" fill="#00f0ff" stroke="#0f172a" stroke-width="1.2"/><path d="M14,8 C16,8 17,9.5 17,11.5 L17,18 L19,17.5 C21,17 22,18.5 22,20 L24,19.5 C25.5,19 27,20.5 27,22 L27,27 C27,32 23,36 17,36 C11,36 8,32 8,26 L8,21 C8,19.5 9.5,18.5 11,19 L11,11.5 C11,9.5 12,8 14,8 Z" fill="#0f172a" stroke="#00f0ff" stroke-width="1.8"/></g></svg>`,
+      cross: `<svg viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="10" fill="none" stroke="#00f0ff" stroke-width="2"/><circle cx="20" cy="20" r="2.2" fill="#ffffff"/><line x1="20" y1="2" x2="20" y2="11" stroke="#00f0ff" stroke-width="2"/><line x1="20" y1="29" x2="20" y2="38" stroke="#00f0ff" stroke-width="2"/><line x1="2" y1="20" x2="11" y2="20" stroke="#00f0ff" stroke-width="2"/><line x1="29" y1="20" x2="38" y2="20" stroke="#00f0ff" stroke-width="2"/></svg>`
+    }
+  };
+
+  let curMode = sel ? sel.value : 'default';
+  let curShape = 'arrow';
+
+  function updateSharpPointer() {
+    if (!curMode || curMode === 'default' || !sharpSVGs[curMode]) {
+      ptr.style.display = 'none';
+      lockStyle.textContent = '';
+      return;
+    }
+    ptr.style.display = 'block';
+    lockStyle.textContent = 'html, body, *, *:hover, *:active, *:focus, button, select, option, input, label, canvas { cursor: none !important; }';
+    ptr.innerHTML = sharpSVGs[curMode][curShape];
+    ptr.style.transform = curShape === 'cross' ? 'translate(-18px, -18px)' : 'translate(-2px, -2px)';
+  }
+
+  if (sel) {
+    sel.onchange = (e) => {
+      curMode = e.target.value;
+      localStorage.setItem('hb_saved_cursor', curMode);
+      updateSharpPointer();
+    };
+  }
+  updateSharpPointer();
+
+  window.addEventListener('mousemove', (e) => {
+    if (curMode === 'default') return;
+    ptr.style.left = e.clientX + 'px';
+    ptr.style.top = e.clientY + 'px';
+
+    const t = e.target;
+    let next = 'arrow';
+    if (t && t.id === 'drawCanvas') next = 'cross';
+    else if (t && (t.tagName === 'BUTTON' || t.tagName === 'SELECT' || t.tagName === 'LABEL' || t.tagName === 'INPUT' || t.closest('button') || t.closest('label') || t.closest('.piece'))) next = 'hand';
+
+    if (next !== curShape) {
+      curShape = next;
+      updateSharpPointer();
+    }
+  });
+})();
+
