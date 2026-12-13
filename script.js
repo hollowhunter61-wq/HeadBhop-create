@@ -839,3 +839,5 @@ prepareImage = function() {
   }
   redraw();
 };
+// Arrancar directamente en "Cabeza y Cuerpo" en lugar de 5 Partes
+setRigMode('simple');
