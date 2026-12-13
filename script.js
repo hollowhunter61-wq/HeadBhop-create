@@ -774,3 +774,34 @@ document.getElementById('btnReset').addEventListener('click', () => {
   cleanLayer.height = 290;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 });
+// Renderizar el lienzo de recorte en Alta Definición (800px) para no perder nitidez
+prepareImage = function() {
+  if (!sourceImg) return;
+  const ratio = sourceImg.height / sourceImg.width;
+  const hdW = 800;
+  const hdH = ratio > 1 ? Math.min(1450, Math.round(hdW * ratio)) : 580;
+
+  canvas.width = hdW;
+  canvas.height = hdH;
+  cleanLayer.width = hdW;
+  cleanLayer.height = hdH;
+
+  const cCtx = cleanLayer.getContext('2d');
+  cCtx.imageSmoothingEnabled = true;
+  cCtx.imageSmoothingQuality = 'high';
+  cCtx.clearRect(0, 0, hdW, hdH);
+
+  const s = Math.min(hdW / sourceImg.width, hdH / sourceImg.height);
+  const w = sourceImg.width * s, h = sourceImg.height * s;
+  cCtx.drawImage(sourceImg, (hdW - w) / 2, (hdH - h) / 2, w, h);
+
+  if (chkWhite.checked) {
+    const imgData = cCtx.getImageData(0, 0, hdW, hdH);
+    const d = imgData.data, th = 255 - parseInt(bgTol.value, 10);
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] >= th && d[i + 1] >= th && d[i + 2] >= th) d[i + 3] = 0;
+    }
+    cCtx.putImageData(imgData, 0, 0);
+  }
+  redraw();
+};
