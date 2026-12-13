@@ -415,3 +415,60 @@ const savedLang = localStorage.getItem('hb_saved_lang');
 if (savedLang && i18n[savedLang]) { langSel.value = savedLang; applyLang(savedLang); }
 
 setRigMode('simple');
+// Selector de Cursores Personalizados con Estelas dentro de Ajustes (⚙️)
+(function() {
+  const modalCard = document.querySelector('.modal-card');
+  const creditsBox = document.querySelector('.credits-box');
+
+  const row = document.createElement('div');
+  row.className = 'setting-item';
+  row.innerHTML = `
+    <label>🖱️ Cursor:</label>
+    <select id="cursorSelect">
+      <option value="default">Normal</option>
+      <option value="santa">🎅 Gorrito Navidad (Nieve)</option>
+      <option value="magic">✨ Varita Mágica</option>
+      <option value="cat">🐱 Gatito Neón</option>
+    </select>
+  `;
+  modalCard.insertBefore(row, creditsBox);
+
+  const cursorSel = document.getElementById('cursorSelect');
+
+  const cursorsSVG = {
+    default: 'auto',
+    santa: `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w3.org" width="32" height="32" viewBox="0 0 32 32"><polygon points="4,4 12,24 16,17 24,15" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M5,11 Q14,1 24,12 L19,14 Z" fill="#dc2626"/><circle cx="25" cy="12" r="3" fill="#fff"/><rect x="4" y="9" width="16" height="4" rx="2" fill="#fff"/></svg>')}") 4 4, auto`,
+    magic: `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w3.org" width="32" height="32" viewBox="0 0 32 32"><line x1="6" y1="26" x2="22" y2="10" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><polygon points="24,4 26,9 31,9 27,12 28,17 24,14 20,17 21,12 17,9 22,9" fill="#00f0ff"/></svg>')}") 24 8, auto`,
+    cat: `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w3.org" width="32" height="32" viewBox="0 0 32 32"><polygon points="6,14 4,4 13,9" fill="#1e2436" stroke="#00f0ff" stroke-width="2"/><polygon points="26,14 28,4 19,9" fill="#1e2436" stroke="#00f0ff" stroke-width="2"/><circle cx="16" cy="18" r="11" fill="#1e2436" stroke="#00f0ff" stroke-width="2"/><circle cx="12" cy="17" r="2" fill="#00f0ff"/><circle cx="20" cy="17" r="2" fill="#00f0ff"/><polygon points="14,21 18,21 16,23" fill="#ff007f"/></svg>')}") 16 16, auto`
+  };
+
+  let activeCursor = localStorage.getItem('hb_saved_cursor') || 'default';
+  function applyCursor(val) {
+    activeCursor = val;
+    document.body.style.cursor = cursorsSVG[val] || 'auto';
+    localStorage.setItem('hb_saved_cursor', val);
+  }
+
+  cursorSel.value = activeCursor;
+  applyCursor(activeCursor);
+  cursorSel.onchange = (e) => applyCursor(e.target.value);
+
+  let lastTrail = 0;
+  window.addEventListener('mousemove', (e) => {
+    if (activeCursor === 'default') return;
+    const now = Date.now();
+    if (now - lastTrail < 45) return;
+    lastTrail = now;
+
+    const el = document.createElement('div');
+    el.className = 'cursor-trail';
+    if (activeCursor === 'santa') { el.textContent = '❄'; el.style.color = '#ffffff'; el.style.textShadow = '0 0 6px #38bdf8'; }
+    else if (activeCursor === 'magic') { el.textContent = '✨'; }
+    else if (activeCursor === 'cat') { el.textContent = '🐾'; el.style.color = '#00f0ff'; }
+
+    el.style.left = (e.clientX + (Math.random() * 14 - 7)) + 'px';
+    el.style.top = (e.clientY + (Math.random() * 14 - 7)) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  });
+})();
