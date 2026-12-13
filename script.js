@@ -472,3 +472,62 @@ setRigMode('simple');
     setTimeout(() => el.remove(), 800);
   });
 })();
+// Dibujar los cursores en PNG real (32x32) para que el navegador los muestre siempre
+(function() {
+  function makeCursorPNG(drawFn, hx, hy) {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    drawFn(c.getContext('2d'));
+    return `url("${c.toDataURL('image/png')}") ${hx} ${hy}, auto`;
+  }
+
+  const pngCursors = {
+    default: 'auto',
+    santa: makeCursorPNG((x) => {
+      // Flecha blanca
+      x.fillStyle = '#ffffff'; x.strokeStyle = '#0f172a'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(4, 4); x.lineTo(12, 26); x.lineTo(16, 18); x.lineTo(25, 16); x.closePath();
+      x.fill(); x.stroke();
+      // Gorrito rojo arriba de la flecha
+      x.fillStyle = '#dc2626';
+      x.beginPath(); x.moveTo(3, 10); x.quadraticCurveTo(13, 0, 23, 11); x.lineTo(17, 13); x.closePath(); x.fill();
+      x.fillStyle = '#ffffff';
+      x.fillRect(2, 8, 16, 4);
+      x.beginPath(); x.arc(24, 11, 3, 0, Math.PI * 2); x.fill();
+    }, 4, 4),
+
+    magic: makeCursorPNG((x) => {
+      x.strokeStyle = '#facc15'; x.lineWidth = 4; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(5, 27); x.lineTo(21, 11); x.stroke();
+      x.fillStyle = '#00f0ff';
+      x.beginPath(); x.arc(23, 9, 5, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#ffffff';
+      x.beginPath(); x.arc(23, 9, 2, 0, Math.PI * 2); x.fill();
+    }, 23, 9),
+
+    cat: makeCursorPNG((x) => {
+      x.fillStyle = '#1e2436'; x.strokeStyle = '#00f0ff'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(6, 14); x.lineTo(4, 4); x.lineTo(13, 9); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(26, 14); x.lineTo(28, 4); x.lineTo(19, 9); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.arc(16, 18, 11, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.fillStyle = '#00f0ff';
+      x.beginPath(); x.arc(12, 17, 2, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(20, 17, 2, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#ff007f';
+      x.beginPath(); x.moveTo(14, 21); x.lineTo(18, 21); x.lineTo(16, 23); x.closePath(); x.fill();
+    }, 16, 16)
+  };
+
+  const sel = document.getElementById('cursorSelect');
+  if (!sel) return;
+
+  function setRealCursor(val) {
+    const cur = pngCursors[val] || 'auto';
+    document.body.style.cursor = cur;
+    document.documentElement.style.cursor = cur;
+    localStorage.setItem('hb_saved_cursor', val);
+  }
+
+  setRealCursor(sel.value);
+  sel.addEventListener('change', (e) => setRealCursor(e.target.value));
+})();
