@@ -246,3 +246,21 @@ canvas, .stage {
   .workspace { flex-wrap: wrap; }
   .card-box { width: 100%; min-width: unset; }
 }
+/* Tema Limitado de Navidad */
+body.theme-xmas {
+  --bg: radial-gradient(circle at 50% 20%, #1e3a8a 0%, #0f172a 70%, #020617 100%);
+  --panel: rgba(185, 28, 28, 0.92);
+  --panel-pattern: repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 8px, transparent 8px, transparent 16px), linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  --border: #facc15; --text: #ffffff; --subtext: #fef08a;
+  --accent: #22c55e; --accent-text: #ffffff;
+  --accent2: #facc15; --btn-bg: #7f1d1d; --btn-text: #fef9c3;
+  --input-bg: #450a0a; --shadow: 0 0 25px rgba(250, 204, 21, 0.45);
+}
+
+.snow-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; display: none; }
+body.theme-xmas .snow-layer { display: block; }
+.snowflake { position: absolute; top: -20px; color: #fff; font-size: 14px; text-shadow: 0 0 6px #bae6fd; animation: snowFall linear infinite; }
+@keyframes snowFall { 0%{transform:translateY(-20px) translateX(0) rotate(0)} 100%{transform:translateY(105vh) translateX(30px) rotate(360deg)} }
+
+.click-flake { position: fixed; pointer-events: none; color: #ffffff; font-size: 18px; text-shadow: 0 0 8px #38bdf8; z-index: 99; animation: clickSnowPop 0.85s ease-out forwards; }
+@keyframes clickSnowPop { 0%{transform:translate(-50%,-50%) scale(0.5); opacity:1} 100%{transform:translate(var(--tx), var(--ty)) scale(1.4) rotate(180deg); opacity:0} }
