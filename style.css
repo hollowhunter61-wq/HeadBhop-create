@@ -780,3 +780,20 @@ body.theme-xmas .card-box::after {
   50% { filter: drop-shadow(0 0 8px #facc15) hue-rotate(90deg); }
   100% { filter: drop-shadow(0 0 8px #38bdf8) hue-rotate(180deg); }
 }
+/* Anular cualquier animación de color sobre el cuadrado rojo */
+@keyframes xmasCableGlow {
+  0%, 100% { filter: none !important; }
+}
+@keyframes xmasLightsCycle {
+  0%, 100% { filter: none !important; }
+}
+
+body.theme-xmas,
+body.theme-xmas .card-box {
+  animation: none !important;
+  filter: none !important;
+  background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%) !important;
+}
+body.theme-xmas {
+  background: radial-gradient(circle at 50% 15%, #1e3a8a 0%, #0f172a 70%, #020617 100%) !important;
+}
