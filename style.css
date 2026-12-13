@@ -751,3 +751,32 @@ body.theme-xmas .card-box {
   50% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)) hue-rotate(40deg); }
   100% { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)) hue-rotate(-40deg); }
 }
+/* Mantener los bloques SIEMPRE en su rojo navideño fijo y animar SOLO las lucecitas del cable */
+body.theme-xmas .card-box {
+  animation: none !important;
+  filter: none !important;
+  border: 2px solid #fde047 !important;
+  border-image: none !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+body.theme-xmas .card-box::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -12px !important;
+  pointer-events: none !important;
+  z-index: 30 !important;
+  border: 14px solid transparent !important;
+  border-image-source: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' width='96' height='32' viewBox='0 0 96 32'%3E%3Cpath d='M0,6 Q12,13 24,6 T48,6 T72,6 T96,6' fill='none' stroke='%230f172a' stroke-width='2.2'/%3E%3Crect x='10' y='8' width='4' height='4' rx='1' fill='%231e293b'/%3E%3Cellipse cx='12' cy='17' rx='3' ry='5.2' fill='%23ff3b3b'/%3E%3Crect x='34' y='8' width='4' height='4' rx='1' fill='%231e293b'/%3E%3Cellipse cx='36' cy='17' rx='3' ry='5.2' fill='%23facc15'/%3E%3Crect x='58' y='8' width='4' height='4' rx='1' fill='%231e293b'/%3E%3Cellipse cx='60' cy='17' rx='3' ry='5.2' fill='%2322c55e'/%3E%3Crect x='82' y='8' width='4' height='4' rx='1' fill='%231e293b'/%3E%3Cellipse cx='84' cy='17' rx='3' ry='5.2' fill='%2338bdf8'/%3E%3C/svg%3E") !important;
+  border-image-slice: 16 !important;
+  border-image-repeat: round !important;
+  animation: onlyBulbsChange 2s infinite alternate ease-in-out !important;
+}
+
+@keyframes onlyBulbsChange {
+  0% { filter: drop-shadow(0 0 5px #ff3b3b) hue-rotate(0deg); }
+  50% { filter: drop-shadow(0 0 8px #facc15) hue-rotate(90deg); }
+  100% { filter: drop-shadow(0 0 8px #38bdf8) hue-rotate(180deg); }
+}
