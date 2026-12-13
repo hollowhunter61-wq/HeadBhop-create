@@ -678,3 +678,36 @@ startLobbyLoop = function() {
   tick();
   lobbyTimer = setInterval(tick, track.tempo);
 };
+// Generar ícono PNG real de cabeza de gato para pestaña y acceso directo
+(function() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const x = c.getContext('2d');
+
+  // Orejas
+  x.fillStyle = '#1e2436'; x.strokeStyle = '#00f0ff'; x.lineWidth = 6; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(24, 52); x.lineTo(18, 14); x.lineTo(54, 32); x.closePath(); x.fill(); x.stroke();
+  x.beginPath(); x.moveTo(104, 52); x.lineTo(110, 14); x.lineTo(74, 32); x.closePath(); x.fill(); x.stroke();
+
+  // Cabeza
+  x.beginPath(); x.arc(64, 70, 46, 0, Math.PI * 2); x.fill(); x.stroke();
+
+  // Ojos neón
+  x.fillStyle = '#00f0ff';
+  x.beginPath(); x.arc(46, 66, 7, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.arc(82, 66, 7, 0, Math.PI * 2); x.fill();
+
+  // Nariz rosa
+  x.fillStyle = '#ff007f';
+  x.beginPath(); x.moveTo(57, 78); x.lineTo(71, 78); x.lineTo(64, 86); x.closePath(); x.fill();
+
+  // Boca
+  x.strokeStyle = '#ffffff'; x.lineWidth = 4; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(52, 93); x.quadraticCurveTo(64, 103, 76, 93); x.stroke();
+
+  const pngUrl = c.toDataURL('image/png');
+  let link = document.getElementById('catIcon') || document.querySelector("link[rel*='icon']");
+  if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+  link.type = 'image/png';
+  link.href = pngUrl;
+})();
