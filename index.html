@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Headbop Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="petalsContainer" class="petals-layer"></div>
+
+<header>
+  <h1>HEADBOP STUDIO</h1>
+  <div class="bar">
+    <label class="upload-btn">
+      📁 <span data-i18n="changePhoto">Cambiar Foto</span>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </label>
+    <label class="music-btn">
+      🎵 <span data-i18n="addMusic">Poner Música</span>
+      <input type="file" id="musicInput" accept="audio/*" hidden>
+    </label>
+    <button id="btnPlayPause" class="btn-mini" style="display:none;">⏸</button>
+    <label class="check-bg">
+      <input type="checkbox" id="chkRemoveWhite" checked> <span data-i18n="removeWhite">Quitar fondo blanco</span>
+    </label>
+    <label class="tol-box" title="Sensibilidad del borrado de blanco">
+      <span data-i18n="tolerance">Tolerancia</span>:
+      <input type="range" id="bgTol" min="5" max="100" value="30">
+    </label>
+    <button id="btnSettings" class="btn-gear" title="Configuración">⚙️</button>
+  </div>
+</header>
+<audio id="bgPlayer" loop></audio>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="box-header">
+      <strong data-i18n="settingsTitle">Ajustes</strong>
+      <button id="btnCloseSettings" class="btn-mini">✖</button>
+    </div>
+    <div class="setting-item">
+      <label data-i18n="langLabel">Idioma:</label>
+      <select id="langSelect">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="pt">Português</option>
+      </select>
+    </div>
+    <div class="setting-item">
+      <label data-i18n="themeLabel">Estilo UI:</label>
+      <select id="themeSelect">
+        <option value="theme-dark">🌌 Neón Oscuro</option>
+        <option value="theme-flowers">🌸 Prado de Flores (Pétalos)</option>
+        <option value="theme-wood">🪵 Madera Vibrante</option>
+        <option value="theme-vibrant">🌈 Pop Vibrante</option>
+        <option value="theme-kawaii">🎀 Pastel Claro</option>
+        <option value="theme-galaxy">🪐 Galaxia Cósmica</option>
+      </select>
+    </div>
+    <div class="credits-box">
+      ✨ Creado por <strong>Mateo Valde</strong> ✨
+    </div>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="card-box">
+    <div class="box-header">
+      <strong data-i18n="step1">1. Recortar punto por punto</strong>
+      <button id="btnReset" class="btn-mini" data-i18n="clearAll">Limpiar todo</button>
+    </div>
+    <div class="mode-toggle">
+      <button id="modeFull" class="active" data-i18n="m5">5 Partes</button>
+      <button id="modeSimple" data-i18n="m2">Cabeza y Cuerpo</button>
+      <button id="modeHeadSubtle" data-i18n="mSub">Cabeza + Cuerpo Sutil</button>
+    </div>
+    <div class="part-selector" id="partButtons"></div>
+    <div id="status" class="status">Sube una foto y haz clics punto por punto</div>
+    <canvas id="drawCanvas" width="310" height="310"></canvas>
+    <div class="poly-actions">
+      <button id="btnUndoPt" class="btn-mini" data-i18n="undoPt">↩ Deshacer punto</button>
+      <button id="btnClosePoly" class="btn-cut" data-i18n="cutPiece">✂️ Cortar pieza</button>
+    </div>
+  </div>
+
+  <div class="card-box">
+    <div class="box-header">
+      <strong data-i18n="step2">2. Escenario</strong>
+      <div class="bg-controls">
+        <select id="bgSelect" title="Fondo del escenario">
+          <option value="dark">🌑 Neón Oscuro</option>
+          <option value="flowers">🌸 Prado de Flores (Viento)</option>
+          <option value="wood">🪵 Taller de Madera</option>
+          <option value="vibrant">🌈 Pop Arcade</option>
+          <option value="galaxy">🪐 Galaxia Cósmica</option>
+          <option value="green">🟩 Pantalla Verde</option>
+        </select>
+        <label class="btn-mini" title="Subir fondo propio">🖼️<input type="file" id="bgFileInput" accept="image/*" hidden></label>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div id="stageBg" class="stage-bg bg-dark"></div>
+      <div class="puppet bop-tweenslop" id="puppet">
+        <div class="piece" data-part="legs" id="wrap-legs" style="top:185px; left:65px;"><img id="p-legs"></div>
+        <div class="piece" data-part="body" id="wrap-body" style="top:105px; left:60px;"><img id="p-body"></div>
+        <div class="piece" data-part="armL" id="wrap-armL" style="top:110px; left:20px;"><img id="p-armL"></div>
+        <div class="piece" data-part="armR" id="wrap-armR" style="top:110px; left:135px;"><img id="p-armR"></div>
+        <div class="piece" data-part="head" id="wrap-head" style="top:15px; left:58px;"><img id="p-head"></div>
+      </div>
+      <div id="trashBin" class="trash-bin" title="Borrar pieza">🗑️</div>
+    </div>
+
+    <div class="pause-bar">
+      <button id="btnPauseAll" class="btn-pause">⏸ Pausar Anim.</button>
+      <div id="partLocks" class="part-locks"></div>
+    </div>
+
+    <div class="controls">
+      <select id="bopStyle">
+        <option value="bop-tweenslop">Tweenslop (Arco Fluido)</option>
+        <option value="bop-tween-real">Tweenslop Realistic</option>
+        <option value="bop-tween-head">Tweenslop Headbop</option>
+        <option value="bop-aura">✨ Aura Levitar</option>
+        <option value="bop-phonk">🔥 Phonk / Drift</option>
+        <option value="bop-wave">🌊 Onda Infinito</option>
+        <option value="bop-glitch">⚡ Glitch</option>
+        <option value="bop-bouncy">Rebote Meme (360°)</option>
+        <option value="bop-classic">Clásico</option>
+        <option value="bop-stretch">Estirar (Squash)</option>
+        <option value="bop-jelly">Gelatina / Goma</option>
+        <option value="bop-pulse">Pulso Zoom</option>
+        <option value="bop-crazy">Loco / Intenso</option>
+        <option value="bop-chill">Suave</option>
+        <option value="bop-metal">Metalero</option>
+      </select>
+      <button id="beatBtn" class="btn-beat" data-i18n="baseBeat">Ritmo Base</button>
+    </div>
+
+    <div class="sliders-row">
+      <label><span data-i18n="speed">Vel</span>: <input type="range" id="speedRange" min="0.18" max="0.9" step="0.04" value="0.45"></label>
+      <label><span data-i18n="power">Fuerza</span>: <input type="range" id="powerRange" min="0.3" max="2.2" step="0.1" value="1.0"></label>
+    </div>
+
+    <div class="size-controls">
+      <span data-i18n="pieceSize">Tamaño:</span>
+      <button id="btnScaleDown" class="btn-mini">-</button>
+      <button id="btnScaleUp" class="btn-mini">+</button>
+    </div>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
