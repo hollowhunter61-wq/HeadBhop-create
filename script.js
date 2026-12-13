@@ -814,3 +814,17 @@ setRigMode('simple');
   `;
   document.head.appendChild(resetCursorStyle);
 })();
+// Agregar tira de lucecitas navideñas en ambos bloques principales
+(function() {
+  document.querySelectorAll('.card-box').forEach(box => {
+    if (box.querySelector('.xmas-lights')) return;
+    const strip = document.createElement('div');
+    strip.className = 'xmas-lights';
+    for (let i = 0; i < 18; i++) {
+      const bulb = document.createElement('span');
+      bulb.className = 'xmas-bulb';
+      strip.appendChild(bulb);
+    }
+    box.appendChild(strip);
+  });
+})();
