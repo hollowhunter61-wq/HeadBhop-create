@@ -1336,4 +1336,86 @@ btnRec.onclick = () => {
     rafId = requestAnimationFrame(listenStyleBeats);
   }
 })();
+// Agregar 4to modo: "Foto Entera" (cuadrado estilizado según el tema UI, sin recortar)
+(function() {
+  const modeBar = document.querySelector('.mode-toggle');
+  if (!modeBar || document.getElementById('modePhotoSq')) return;
+
+  const btnPhotoSq = document.createElement('button');
+  btnPhotoSq.id = 'modePhotoSq';
+  btnPhotoSq.textContent = currentLang === 'en' ? 'Full Photo' : (currentLang === 'pt' ? 'Foto Inteira' : 'Foto Entera');
+  modeBar.appendChild(btnPhotoSq);
+
+  function loadFullSquarePhoto() {
+    if (!sourceImg) return;
+    const size = Math.min(sourceImg.width, sourceImg.height, 800);
+    const sqCanvas = document.createElement('canvas');
+    sqCanvas.width = size;
+    sqCanvas.height = size;
+    const sCtx = sqCanvas.getContext('2d');
+    sCtx.imageSmoothingEnabled = true;
+    sCtx.imageSmoothingQuality = 'high';
+
+    const sx = (sourceImg.width - size) / 2;
+    const sy = (sourceImg.height - size) / 2;
+    sCtx.drawImage(sourceImg, sx, sy, size, size, 0, 0, size, size);
+
+    const wrap = document.getElementById('wrap-body');
+    wrap.style.top = '55px';
+    wrap.style.left = '135px';
+    document.getElementById('p-body').src = sqCanvas.toDataURL('image/png');
+    statusDiv.innerHTML = '🖼️ <b>Foto Entera cargada</b>';
+  }
+
+  const origSetRigMode = setRigMode;
+  setRigMode = function(m) {
+    if (m === 'photoSq') {
+      rigMode = 'photoSq';
+      document.querySelectorAll('.mode-toggle button').forEach(b => b.classList.remove('active'));
+      btnPhotoSq.classList.add('active');
+      document.getElementById('wrap-head').style.display = 'none';
+      ['wrap-armL', 'wrap-armR', 'wrap-legs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      document.getElementById('wrap-body').style.display = 'block';
+      applyPuppetClasses();
+      loadFullSquarePhoto();
+      return;
+    }
+    btnPhotoSq.classList.remove('active');
+    origSetRigMode(m);
+  };
+
+  const origApplyClasses = applyPuppetClasses;
+  applyPuppetClasses = function() {
+    origApplyClasses();
+    if (rigMode === 'photoSq') {
+      puppet.classList.add('whole-mode', 'photo-square-mode');
+    } else {
+      puppet.classList.remove('photo-square-mode');
+    }
+  };
+
+  btnPhotoSq.onclick = () => setRigMode('photoSq');
+
+  // Si ya estás en modo "Foto Entera" y subís una foto nueva, la carga directo al escenario
+  const fileIn = document.getElementById('fileInput');
+  if (fileIn) {
+    fileIn.addEventListener('change', () => {
+      setTimeout(() => {
+        if (rigMode === 'photoSq') loadFullSquarePhoto();
+      }, 250);
+    });
+  }
+
+  // Actualizar nombre si cambiás de idioma
+  const langSelect = document.getElementById('langSelect');
+  if (langSelect) {
+    langSelect.addEventListener('change', (e) => {
+      const l = e.target.value;
+      btnPhotoSq.textContent = l === 'en' ? 'Full Photo' : (l === 'pt' ? 'Foto Inteira' : 'Foto Entera');
+    });
+  }
+})();
 
