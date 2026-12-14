@@ -894,3 +894,9 @@ body.theme-xmas .card-box {
   transform: scale(var(--zoom, 1)) !important;
   transform-origin: center center !important;
 }
+/* Permitir que se vean las barras nuevas de Estiramiento y Zoom debajo de Tamaño */
+.card-box {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
