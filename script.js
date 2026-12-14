@@ -896,3 +896,99 @@ btnRec.onclick = () => {
   renderFrame();
   setTimeout(() => { active = false; recorder.stop(); }, 3200);
 };
+// Grabación Full HD (1280px) capturando TODO el cuadrado verde y la posición exacta de cada pieza
+btnRec.onclick = () => {
+  if (hbDownloads < 3) {
+    hbDownloads++;
+    localStorage.setItem('hb_xmas_count', hbDownloads);
+    updateXmasLockStatus();
+    if (hbDownloads === 3) statusDiv.innerHTML = '🎉 <b>¡Desbloqueaste la UI y Música de Navidad!</b>';
+  }
+  if (btnRec.dataset.recording === '1') return;
+  btnRec.dataset.recording = '1';
+  btnRec.textContent = '🔴 Grabando HD (3s)...';
+
+  const stageEl = document.querySelector('.stage');
+  const stageRect = stageEl.getBoundingClientRect();
+  const stageW = stageRect.width || 600;
+  const stageH = stageRect.height || 490;
+
+  // Escalar todo el cuadrado verde a 1280px de ancho (HD nítido)
+  const scale = 1280 / stageW;
+  const recCanvas = document.createElement('canvas');
+  recCanvas.width = Math.round(stageW * scale);
+  recCanvas.height = Math.round(stageH * scale);
+
+  const rCtx = recCanvas.getContext('2d');
+  rCtx.imageSmoothingEnabled = true;
+  rCtx.imageSmoothingQuality = 'high';
+
+  const stream = recCanvas.captureStream(60);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+  const recorder = new MediaRecorder(stream, {
+    mimeType: mime,
+    videoBitsPerSecond: 14000000 // 14 Mbps Full HD
+  });
+
+  const chunks = new Array();
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    a.download = 'headbop_FullHD_chroma.webm';
+    a.click();
+    btnRec.dataset.recording = '0';
+    btnRec.textContent = '🎬 Descargar Headbop';
+  };
+
+  const pieceIds = ['legs', 'body', 'armL', 'armR', 'head'];
+  let active = true;
+  recorder.start();
+
+  function renderFrame() {
+    if (!active) return;
+    const currentStageRect = stageEl.getBoundingClientRect();
+
+    rCtx.save();
+    rCtx.scale(scale, scale);
+
+    // Pintar TODO el cuadrado verde completo
+    rCtx.fillStyle = '#00b140';
+    rCtx.fillRect(0, 0, stageW, stageH);
+
+    pieceIds.forEach(id => {
+      const wrap = document.getElementById('wrap-' + id);
+      const img = document.getElementById('p-' + id);
+      if (!wrap || !img || !img.src || wrap.style.display === 'none') return;
+
+      const style = window.getComputedStyle(wrap);
+      const w = img.offsetWidth;
+      const h = img.offsetHeight;
+      if (w === 0 || h === 0) return;
+
+      // Posición real del contenedor de la pieza dentro del cuadrado verde
+      const parentRect = wrap.parentElement.getBoundingClientRect();
+      const left = (parentRect.left - currentStageRect.left) + (parseFloat(wrap.style.left) || 0);
+      const top = (parentRect.top - currentStageRect.top) + (parseFloat(wrap.style.top) || 0);
+
+      rCtx.save();
+      const orig = style.transformOrigin.split(' ');
+      const ox = parseFloat(orig.at(0)) || w / 2;
+      const oy = parseFloat(orig.at(1)) || h / 2;
+
+      rCtx.translate(left + ox, top + oy);
+      if (style.transform && style.transform !== 'none') {
+        const m = new DOMMatrix(style.transform);
+        rCtx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+      }
+      rCtx.drawImage(img, -ox, -oy, w, h);
+      rCtx.restore();
+    });
+
+    rCtx.restore();
+    requestAnimationFrame(renderFrame);
+  }
+
+  renderFrame();
+  setTimeout(() => { active = false; recorder.stop(); }, 3200);
+};
