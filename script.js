@@ -1419,3 +1419,57 @@ btnRec.onclick = () => {
   }
 })();
 
+// Asegurar que "Foto Entera" y "Cuerpo Entero" carguen la imagen completa sin fallar
+(function() {
+  function sendFullSquareToStage() {
+    if (!sourceImg) return;
+    const size = Math.min(sourceImg.width, sourceImg.height, 800);
+    const sqCanvas = document.createElement('canvas');
+    sqCanvas.width = size;
+    sqCanvas.height = size;
+    const sCtx = sqCanvas.getContext('2d');
+    sCtx.imageSmoothingEnabled = true;
+    sCtx.imageSmoothingQuality = 'high';
+
+    const sx = (sourceImg.width - size) / 2;
+    const sy = (sourceImg.height - size) / 2;
+    sCtx.drawImage(sourceImg, sx, sy, size, size, 0, 0, size, size);
+
+    const wrap = document.getElementById('wrap-body');
+    wrap.style.display = 'block';
+    wrap.style.top = '55px';
+    wrap.style.left = '135px';
+    document.getElementById('p-body').src = sqCanvas.toDataURL('image/png');
+    statusDiv.innerHTML = '🖼️ <b>¡Foto Entera lista en el escenario!</b>';
+  }
+
+  function sendCleanLayerToStage() {
+    if (!sourceImg) return;
+    const wrap = document.getElementById('wrap-body');
+    wrap.style.display = 'block';
+    wrap.style.top = '55px';
+    wrap.style.left = '135px';
+    document.getElementById('p-body').src = cleanLayer.toDataURL('image/png');
+    statusDiv.innerHTML = '🧍 <b>¡Cuerpo Entero listo en el escenario!</b>';
+  }
+
+  // Enganchar al botón "Foto Entera"
+  const btnSq = document.getElementById('modePhotoSq');
+  if (btnSq) {
+    btnSq.addEventListener('click', sendFullSquareToStage);
+  }
+
+  // Enganchar al botón "Cuerpo Entero" para que también la mande directo al escenario
+  const btnWh = document.getElementById('modeWhole');
+  if (btnWh) {
+    btnWh.addEventListener('click', sendCleanLayerToStage);
+  }
+
+  // Cuando subís una foto nueva, esperar a que cargue real en el canvas y enviarla al escenario
+  const origPrepare2 = prepareImage;
+  prepareImage = function() {
+    origPrepare2();
+    if (rigMode === 'photoSq') sendFullSquareToStage();
+    else if (rigMode === 'whole') sendCleanLayerToStage();
+  };
+})();
