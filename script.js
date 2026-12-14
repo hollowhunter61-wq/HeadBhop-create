@@ -1165,3 +1165,85 @@ btnRec.onclick = () => {
     puppet.style.transform = `scale(${e.target.value})`;
   };
 })();
+// Modo Reactivo al Audio: el personaje salta/rebota cuando la canción hace sonidos fuertes
+(function() {
+  const beatBtn = document.getElementById('beatBtn');
+  if (!beatBtn) return;
+
+  const reactWrap = document.createElement('div');
+  reactWrap.style.cssText = 'display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; width:100%; margin-top:6px;';
+  reactWrap.innerHTML = `
+    <button id="btnAudioReact" class="btn-mini" style="font-weight:800;">🔊 Reaccionar a Música: OFF</button>
+    <label style="font-size:0.8rem; font-weight:700; display:flex; align-items:center; gap:4px;">
+      Sensibilidad: <input type="range" id="reactThresh" min="110" max="240" value="175" style="width:75px;">
+    </label>
+  `;
+  beatBtn.parentElement.parentElement.appendChild(reactWrap);
+
+  const btnReact = document.getElementById('btnAudioReact');
+  const threshInput = document.getElementById('reactThresh');
+  let reactActive = false, analyser = null, sourceNode = null, dataArray = null, lastHit = 0;
+
+  btnReact.onclick = () => {
+    if (!bgPlayer.src) {
+      statusDiv.innerHTML = '⚠️ <b>Primero subí una canción en "Poner Música"</b>';
+      return;
+    }
+    reactActive = !reactActive;
+    btnReact.textContent = reactActive ? '🔊 Reaccionar a Música: ON' : '🔊 Reaccionar a Música: OFF';
+    btnReact.style.background = reactActive ? 'var(--accent)' : '';
+    btnReact.style.color = reactActive ? 'var(--accent-text)' : '';
+
+    if (reactActive) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!sourceNode) {
+        sourceNode = audioCtx.createMediaElementSource(bgPlayer);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      }
+      puppet.classList.add('paused-all');
+      listenAudioBeats();
+    } else {
+      puppet.classList.remove('paused-all');
+      puppet.style.transform = `scale(${document.getElementById('zoomRange')?.value || 1})`;
+    }
+  };
+
+  function listenAudioBeats() {
+    if (!reactActive) return;
+    analyser.getByteFrequencyData(dataArray);
+
+    // Promediar frecuencias graves y medias-fuertes (golpes/bombos/voces fuertes)
+    let sum = 0;
+    for (let i = 0; i < 24; i++) sum += dataArray[i];
+    const avg = sum / 24;
+
+    // Invertir slider: más a la derecha = más sensible (umbral más bajo)
+    const threshold = 350 - parseInt(threshInput.value, 10);
+    const now = performance.now();
+    const zoomBase = parseFloat(document.getElementById('zoomRange')?.value || 1);
+    const pwr = parseFloat(document.getElementById('powerRange')?.value || 1);
+
+    if (avg > threshold && now - lastHit > 110) {
+      lastHit = now;
+      const intensity = Math.min(1.4, (avg - threshold) / 60) * pwr;
+      const jumpY = -18 * intensity;
+      const squashX = 1 + 0.14 * intensity;
+      const squashY = 1 - 0.12 * intensity;
+      puppet.style.transition = 'transform 0.06s ease-out';
+      puppet.style.transform = `translateY(${jumpY}px) scale(${zoomBase * squashX}, ${zoomBase * squashY})`;
+
+      setTimeout(() => {
+        if (reactActive) {
+          puppet.style.transition = 'transform 0.14s ease-in';
+          puppet.style.transform = `translateY(0px) scale(${zoomBase})`;
+        }
+      }, 75);
+    }
+    requestAnimationFrame(listenAudioBeats);
+  }
+})();
