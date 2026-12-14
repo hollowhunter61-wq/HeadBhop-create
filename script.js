@@ -1165,20 +1165,21 @@ btnRec.onclick = () => {
     puppet.style.transform = `scale(${e.target.value})`;
   };
 })();
-// Modo Reactivo al Audio: el personaje salta/rebota cuando la canción hace sonidos fuertes
+// Modo Reactivo al Audio (conectado debajo de Estiramiento y Zoom)
 (function() {
-  const beatBtn = document.getElementById('beatBtn');
-  if (!beatBtn) return;
+  if (document.getElementById('btnAudioReact')) return;
+  const anchor = document.getElementById('zoomRange') || document.getElementById('btnScaleUp');
+  if (!anchor) return;
 
   const reactWrap = document.createElement('div');
-  reactWrap.style.cssText = 'display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; width:100%; margin-top:6px;';
+  reactWrap.style.cssText = 'display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; width:100%; margin-top:8px;';
   reactWrap.innerHTML = `
     <button id="btnAudioReact" class="btn-mini" style="font-weight:800;">🔊 Reaccionar a Música: OFF</button>
-    <label style="font-size:0.8rem; font-weight:700; display:flex; align-items:center; gap:4px;">
-      Sensibilidad: <input type="range" id="reactThresh" min="110" max="240" value="175" style="width:75px;">
+    <label style="font-size:0.82rem; font-weight:700; display:flex; align-items:center; gap:5px;">
+      Sensibilidad: <input type="range" id="reactThresh" min="110" max="240" value="175" style="width:80px;">
     </label>
   `;
-  beatBtn.parentElement.parentElement.appendChild(reactWrap);
+  anchor.closest('div').parentElement.appendChild(reactWrap);
 
   const btnReact = document.getElementById('btnAudioReact');
   const threshInput = document.getElementById('reactThresh');
@@ -1216,13 +1217,10 @@ btnRec.onclick = () => {
   function listenAudioBeats() {
     if (!reactActive) return;
     analyser.getByteFrequencyData(dataArray);
-
-    // Promediar frecuencias graves y medias-fuertes (golpes/bombos/voces fuertes)
     let sum = 0;
     for (let i = 0; i < 24; i++) sum += dataArray[i];
     const avg = sum / 24;
 
-    // Invertir slider: más a la derecha = más sensible (umbral más bajo)
     const threshold = 350 - parseInt(threshInput.value, 10);
     const now = performance.now();
     const zoomBase = parseFloat(document.getElementById('zoomRange')?.value || 1);
@@ -1231,12 +1229,8 @@ btnRec.onclick = () => {
     if (avg > threshold && now - lastHit > 110) {
       lastHit = now;
       const intensity = Math.min(1.4, (avg - threshold) / 60) * pwr;
-      const jumpY = -18 * intensity;
-      const squashX = 1 + 0.14 * intensity;
-      const squashY = 1 - 0.12 * intensity;
       puppet.style.transition = 'transform 0.06s ease-out';
-      puppet.style.transform = `translateY(${jumpY}px) scale(${zoomBase * squashX}, ${zoomBase * squashY})`;
-
+      puppet.style.transform = `translateY(${-18 * intensity}px) scale(${zoomBase * (1 + 0.14 * intensity)}, ${zoomBase * (1 - 0.12 * intensity)})`;
       setTimeout(() => {
         if (reactActive) {
           puppet.style.transition = 'transform 0.14s ease-in';
@@ -1247,3 +1241,4 @@ btnRec.onclick = () => {
     requestAnimationFrame(listenAudioBeats);
   }
 })();
+
