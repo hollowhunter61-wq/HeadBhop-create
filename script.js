@@ -992,3 +992,143 @@ btnRec.onclick = () => {
   renderFrame();
   setTimeout(() => { active = false; recorder.stop(); }, 3200);
 };
+// Nuevas barras de Estiramiento y Zoom + Botón Saves
+(function() {
+  const slidersBox = document.querySelector('.sliders');
+  if (slidersBox) {
+    const extraDiv = document.createElement('div');
+    extraDiv.style.cssText = 'display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; width:100%; margin-top:4px;';
+    extraDiv.innerHTML = `
+      <label style="font-size:0.82rem; display:flex; align-items:center; gap:5px;">
+        Estiramiento: <input type="range" id="stretchRange" min="0.6" max="1.6" step="0.05" value="1" style="width:75px;">
+      </label>
+      <label style="font-size:0.82rem; display:flex; align-items:center; gap:5px;">
+        Zoom: <input type="range" id="zoomRange" min="0.5" max="1.8" step="0.05" value="1" style="width:75px;">
+      </label>
+    `;
+    slidersBox.parentNode.insertBefore(extraDiv, slidersBox.nextSibling);
+
+    document.getElementById('stretchRange').oninput = (e) => {
+      puppet.style.setProperty('--stretch', e.target.value);
+      document.querySelectorAll('.piece img').forEach(img => {
+        if (!puppet.classList.contains('spin360')) img.style.transform = `scaleY(${e.target.value})`;
+      });
+    };
+    document.getElementById('zoomRange').oninput = (e) => {
+      puppet.style.setProperty('--zoom', e.target.value);
+    };
+  }
+
+  // Crear botón "Saves" en la barra superior
+  const btnSaves = document.createElement('button');
+  btnSaves.className = 'btn-mini';
+  btnSaves.textContent = '💾 Saves';
+  const bar = document.querySelector('.bar');
+  const btnSet = document.getElementById('btnSettings');
+  bar.insertBefore(btnSaves, btnSet);
+
+  // Crear panel desplegable de Save 1, 2 y 3
+  const pop = document.createElement('div');
+  pop.className = 'saves-popover hidden';
+  pop.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:6px;">
+      <span>💾 Guardar / Cargar</span>
+      <button id="closeSaves" class="btn-mini" style="padding:2px 6px;">✕</button>
+    </div>
+    ${[1, 2, 3].map(n => `
+      <div class="save-slot">
+        <span id="slotLabel${n}">Save ${n} ${localStorage.getItem('hb_slot_' + n) ? '✅' : '(Vacío)'}</span>
+        <div class="save-slot-btns">
+          <button class="btn-save-act" data-save="${n}">Save</button>
+          <button class="btn-load-act" data-load="${n}">Load</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+  document.body.appendChild(pop);
+
+  btnSaves.onclick = () => pop.classList.toggle('hidden');
+  document.getElementById('closeSaves').onclick = () => pop.classList.add('hidden');
+  // Guardar estado completo en Save 1, 2 o 3
+  pop.querySelectorAll('[data-save]').forEach(btn => {
+    btn.onclick = () => {
+      const n = btn.getAttribute('data-save');
+      const data = {
+        rigMode,
+        style: bopStyleSelect.value,
+        speed: document.getElementById('speedRange').value,
+        power: document.getElementById('powerRange').value,
+        stretch: document.getElementById('stretchRange')?.value || '1',
+        zoom: document.getElementById('zoomRange')?.value || '1',
+        pieceSize,
+        parts: {}
+      };
+      ['head', 'body', 'armL', 'armR', 'legs'].forEach(id => {
+        const img = document.getElementById('p-' + id);
+        const wrap = document.getElementById('wrap-' + id);
+        data.parts[id] = {
+          src: img.getAttribute('src') || '',
+          top: wrap.style.top,
+          left: wrap.style.left,
+          locked: wrap.classList.contains('paused-part')
+        };
+      });
+      try {
+        localStorage.setItem('hb_slot_' + n, JSON.stringify(data));
+        document.getElementById('slotLabel' + n).textContent = `Save ${n} ✅`;
+        statusDiv.innerHTML = `💾 <b>¡Animación guardada en Save ${n}!</b>`;
+      } catch (err) {
+        statusDiv.innerHTML = '⚠️ <b>Imagen muy pesada para guardar</b>';
+      }
+    };
+  });
+
+  // Cargar estado completo desde Save 1, 2 o 3
+  pop.querySelectorAll('[data-load]').forEach(btn => {
+    btn.onclick = () => {
+      const n = btn.getAttribute('data-load');
+      const raw = localStorage.getItem('hb_slot_' + n);
+      if (!raw) { statusDiv.innerHTML = `⚠️ <b>Save ${n} está vacío</b>`; return; }
+      const data = JSON.parse(raw);
+
+      setRigMode(data.rigMode || 'simple');
+      bopStyleSelect.value = data.style || 'bop-classic';
+      document.getElementById('speedRange').value = data.speed || '0.5';
+      document.getElementById('powerRange').value = data.power || '1';
+      puppet.style.setProperty('--spd', (data.speed || '0.5') + 's');
+      puppet.style.setProperty('--pwr', data.power || '1');
+
+      if (document.getElementById('stretchRange')) {
+        document.getElementById('stretchRange').value = data.stretch || '1';
+        puppet.style.setProperty('--stretch', data.stretch || '1');
+      }
+      if (document.getElementById('zoomRange')) {
+        document.getElementById('zoomRange').value = data.zoom || '1';
+        puppet.style.setProperty('--zoom', data.zoom || '1');
+      }
+
+      pieceSize = data.pieceSize || 120;
+      puppet.style.setProperty('--pSize', pieceSize + 'px');
+
+      Object.keys(data.parts).forEach(id => {
+        const p = data.parts[id];
+        const img = document.getElementById('p-' + id);
+        const wrap = document.getElementById('wrap-' + id);
+        if (p.src) {
+          img.src = p.src;
+          document.getElementById('btn-' + id)?.classList.add('done');
+        } else {
+          img.removeAttribute('src');
+        }
+        wrap.style.top = p.top;
+        wrap.style.left = p.left;
+        wrap.classList.toggle('paused-part', !!p.locked);
+      });
+
+      applyPuppetClasses();
+      renderButtons();
+      statusDiv.innerHTML = `✅ <b>¡Save ${n} cargado!</b>`;
+      pop.classList.add('hidden');
+    };
+  });
+})();
