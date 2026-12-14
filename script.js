@@ -1132,3 +1132,36 @@ btnRec.onclick = () => {
     };
   });
 })();
+// Agregar barras de Estiramiento y Zoom justo debajo de "Tamaño: - +"
+(function() {
+  if (document.getElementById('stretchRange')) return;
+  const scaleBtn = document.getElementById('btnScaleUp');
+  if (!scaleBtn) return;
+
+  const extraDiv = document.createElement('div');
+  extraDiv.style.cssText = 'display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center; width:100%; margin-top:6px;';
+  extraDiv.innerHTML = `
+    <label style="font-size:0.84rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+      Estiramiento: <input type="range" id="stretchRange" min="0.6" max="1.6" step="0.05" value="1" style="width:85px;">
+    </label>
+    <label style="font-size:0.84rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+      Zoom: <input type="range" id="zoomRange" min="0.5" max="1.8" step="0.05" value="1" style="width:85px;">
+    </label>
+  `;
+  scaleBtn.parentElement.parentElement.appendChild(extraDiv);
+
+  document.getElementById('stretchRange').oninput = (e) => {
+    const val = e.target.value;
+    puppet.style.setProperty('--stretch', val);
+    document.querySelectorAll('.piece').forEach(el => {
+      if (!puppet.classList.contains('spin360')) {
+        el.style.transform = `scaleY(${val}) scaleX(${(2 - parseFloat(val)).toFixed(2)})`;
+      }
+    });
+  };
+
+  document.getElementById('zoomRange').oninput = (e) => {
+    puppet.style.setProperty('--zoom', e.target.value);
+    puppet.style.transform = `scale(${e.target.value})`;
+  };
+})();
