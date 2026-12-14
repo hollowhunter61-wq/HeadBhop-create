@@ -1242,3 +1242,98 @@ btnRec.onclick = () => {
   }
 })();
 
+// Hacer que "Reaccionar a Música" ejecute el estilo elegido (Realistic Headbop, etc.) según la Fuerza
+(function() {
+  const oldBtn = document.getElementById('btnAudioReact');
+  if (!oldBtn) return;
+
+  // Regla CSS para disparar 1 ciclo exacto del estilo elegido por cada golpe fuerte
+  const st = document.createElement('style');
+  st.textContent = `
+    .puppet.audio-mode .piece,
+    .puppet.audio-mode .piece img {
+      animation-iteration-count: 1 !important;
+      animation-fill-mode: both !important;
+    }
+    .puppet.audio-idle .piece,
+    .puppet.audio-idle .piece img {
+      animation: none !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  // Limpiar evento anterior del botón sin borrar código arriba
+  const btnReact = oldBtn.cloneNode(true);
+  oldBtn.parentNode.replaceChild(btnReact, oldBtn);
+
+  const threshInput = document.getElementById('reactThresh');
+  let reactActive = false, analyser = null, sourceNode = null, dataArray = null;
+  let lastHit = 0, idleTimer = null, rafId = null;
+
+  btnReact.onclick = () => {
+    if (!bgPlayer.src) {
+      statusDiv.innerHTML = '⚠️ <b>Primero subí una canción en "Poner Música"</b>';
+      return;
+    }
+    reactActive = !reactActive;
+    btnReact.textContent = reactActive ? '🔊 Reaccionar a Música: ON' : '🔊 Reaccionar a Música: OFF';
+    btnReact.style.background = reactActive ? 'var(--accent)' : '';
+    btnReact.style.color = reactActive ? 'var(--accent-text)' : '';
+
+    if (reactActive) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!sourceNode) {
+        sourceNode = audioCtx.createMediaElementSource(bgPlayer);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      }
+      puppet.classList.remove('paused-all');
+      puppet.classList.add('audio-mode', 'audio-idle');
+      listenStyleBeats();
+    } else {
+      cancelAnimationFrame(rafId);
+      clearTimeout(idleTimer);
+      puppet.classList.remove('audio-mode', 'audio-idle');
+      puppet.style.setProperty('--pwr', document.getElementById('powerRange')?.value || '1');
+      applyPuppetClasses();
+    }
+  };
+
+  function listenStyleBeats() {
+    if (!reactActive) return;
+    analyser.getByteFrequencyData(dataArray);
+
+    let sum = 0;
+    for (let i = 0; i < 24; i++) sum += dataArray[i];
+    const avg = sum / 24;
+
+    const threshold = 350 - parseInt(threshInput.value, 10);
+    const now = performance.now();
+    const basePwr = parseFloat(document.getElementById('powerRange')?.value || '1');
+    const spdMs = parseFloat(document.getElementById('speedRange')?.value || '0.5') * 1000;
+
+    if (avg > threshold && now - lastHit > Math.max(130, spdMs * 0.55)) {
+      lastHit = now;
+      // Escalar la Fuerza elegida según qué tan fuerte pegó el sonido
+      const hitBoost = Math.min(1.5, Math.max(0.75, (avg - threshold) / 45));
+      puppet.style.setProperty('--pwr', (basePwr * hitBoost).toFixed(2));
+
+      // Reiniciar la animación del modo activo (Realistic Headbop, 360, etc.)
+      puppet.classList.add('audio-idle');
+      void puppet.offsetWidth;
+      puppet.classList.remove('audio-idle');
+
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (reactActive) puppet.classList.add('audio-idle');
+      }, spdMs);
+    }
+
+    rafId = requestAnimationFrame(listenStyleBeats);
+  }
+})();
+
